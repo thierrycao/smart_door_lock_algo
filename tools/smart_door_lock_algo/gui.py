@@ -241,24 +241,29 @@ class Workbench(Window):
         self.algorithm_overlay_timer.timeout.connect(self._refresh_algorithm_overlay)
         self.algorithm_overlay_timer.start(200)
         self.exposure_read_timer = QtCore.QTimer(self)
+        self.exposure_poll_future = None
         self.exposure_read_timer.timeout.connect(self._poll_actual_exposure)
-        # Device register reads are multi-command transactions. Keep this
-        # deliberately slower so user commands always remain responsive.
-        self.exposure_read_timer.start(500)
+        self.exposure_read_timer.start(100)
         self._position_algorithm_overlay()
 
     def _poll_actual_exposure(self):
-        if (not self.client or self.pending or self.workflow or getattr(self, 'state', 0) != 2
+        if (not self.client or self.workflow or getattr(self, 'state', 0) != 2
                 or not self.client.capabilities & p.CAP_CAMERA_CONTROLS):
             return
+        if self.exposure_poll_future is not None:
+            if not self.exposure_poll_future.done():
+                return
+            try:
+                value = self.exposure_poll_future.result()
+                if value is not None:
+                    self.camera_actual_exposure.setText(f'{value} 行')
+            except Exception:
+                pass
+            self.exposure_poll_future = None
         client = self.client
-        def work():
-            from .camera_presets import read_actual_exposure
-            return read_actual_exposure(client)
-        def done(value):
-            if self.client is client and value is not None:
-                self.camera_actual_exposure.setText(f'{value} 行')
-        self.submit(work, done)
+        self.exposure_poll_future = self.pool.submit(
+            lambda: __import__('tools.smart_door_lock_algo.camera_presets', fromlist=['read_actual_exposure'])
+            .read_actual_exposure(client))
 
     def _position_algorithm_overlay(self):
         if not hasattr(self, 'algorithm_overlay'):
