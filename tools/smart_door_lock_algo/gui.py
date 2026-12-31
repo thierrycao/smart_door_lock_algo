@@ -18,6 +18,54 @@ from . import protocol as p
 from .camera_presets import CameraPreset, PresetStore, MODEL_GC0328, exposure_limit, scale_exposure
 from .manual_exposure import ManualExposureSession
 
+class AlgorithmReadoutOverlay(Q.QFrame):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName('algorithmReadoutOverlay')
+        self._drag_offset = None
+        self.closed_by_user = False
+        layout = Q.QVBoxLayout(self)
+        layout.setContentsMargins(16, 10, 8, 12)
+        header = Q.QHBoxLayout()
+        header.addWidget(Q.QLabel('算法实时关键数据'))
+        header.addStretch(1)
+        close = Q.QPushButton('×')
+        close.setFixedSize(32, 32)
+        close.setToolTip('关闭浮窗')
+        close.clicked.connect(self._close_overlay)
+        header.addWidget(close)
+        layout.addLayout(header)
+        self.text_label = Q.QLabel()
+        self.text_label.setAlignment(QtCore.Qt.AlignLeft | QtCore.Qt.AlignVCenter)
+        self.text_label.setTextFormat(QtCore.Qt.PlainText)
+        layout.addWidget(self.text_label)
+
+    def _close_overlay(self):
+        self.closed_by_user = True
+        self.hide()
+
+    def set_readout(self, text):
+        self.text_label.setText(text)
+
+    def mousePressEvent(self, event):
+        if event.button() == QtCore.Qt.LeftButton:
+            self._drag_offset = event.position().toPoint()
+            event.accept()
+        else:
+            super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event):
+        if self._drag_offset is not None and event.buttons() & QtCore.Qt.LeftButton:
+            self.move(self.pos() + event.position().toPoint() - self._drag_offset)
+            event.accept()
+        else:
+            super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        self._drag_offset = None
+        super().mouseReleaseEvent(event)
+
+
 class NoWheelComboBox(Q.QComboBox):
     def wheelEvent(self, event):
         event.ignore()
@@ -179,14 +227,14 @@ class Workbench(Window):
     def _setup_algorithm_overlay(self):
         # Large, independent readout for wall-screen viewing. Existing result
         # panel widgets remain unchanged.
-        self.algorithm_overlay = Q.QLabel(self.preview.parentWidget())
+        self.algorithm_overlay = AlgorithmReadoutOverlay(self.preview.parentWidget())
         self.algorithm_overlay.setObjectName('algorithmReadoutOverlay')
-        self.algorithm_overlay.setAlignment(QtCore.Qt.AlignLeft | QtCore.Qt.AlignVCenter)
-        self.algorithm_overlay.setTextFormat(QtCore.Qt.PlainText)
         self.algorithm_overlay.setStyleSheet(
-            'QLabel#algorithmReadoutOverlay { background: rgba(0, 0, 0, 210); '
-            'color: #ffffff; border: 3px solid #00d4ff; border-radius: 10px; '
-            'padding: 14px 20px; font-size: 24pt; font-weight: 700; }')
+            'QFrame#algorithmReadoutOverlay { background: rgba(0, 0, 0, 220); '
+            'color: #ffffff; border: 3px solid #00d4ff; border-radius: 10px; } '
+            'QFrame#algorithmReadoutOverlay QLabel { color: #ffffff; font-size: 24pt; font-weight: 700; } '
+            'QFrame#algorithmReadoutOverlay QPushButton { color: #ffffff; background: #284c5b; '
+            'font-size: 20pt; font-weight: 700; border: 1px solid #7edfff; border-radius: 4px; }')
         self.algorithm_overlay.setVisible(False)
         self.algorithm_overlay.raise_()
         self.algorithm_overlay_timer = QtCore.QTimer(self)
@@ -211,14 +259,14 @@ class Workbench(Window):
         if not hasattr(self, 'algorithm_overlay'):
             return
         active = bool(getattr(self, 'state', 0) or getattr(self, 'stream_mode', None) == 'algorithm')
-        self.algorithm_overlay.setVisible(active)
-        if not active:
+        self.algorithm_overlay.setVisible(active and not self.algorithm_overlay.closed_by_user)
+        if not active or self.algorithm_overlay.closed_by_user:
             return
         labels = getattr(self, 'result_labels', {})
         def value(key):
             label = labels.get(key)
             return label.text().replace('\n', ' ') if label else '--'
-        self.algorithm_overlay.setText(
+        self.algorithm_overlay.set_readout(
             f'活体：{value("live")}\n'
             f'人脸均值：{value("brightness_face")}    背景均值：{value("brightness_background")}\n'
             f'左右脸均值：{value("brightness_sides")}')
