@@ -158,6 +158,7 @@ class Workbench(Window):
         self.statusBar().showMessage('预览不保存；采集保存图像、结果和事件。算法独立启停。')
         self._compact_preview_toolbar()
         self._setup_metering_ui()
+        self._setup_algorithm_overlay()
         # The register controls add several rows to the shared left panel.
         # Keep enough width for labels and the hex editors at the default size.
         # The camera tab's fixed register rows need roughly 430px before the
@@ -174,6 +175,51 @@ class Workbench(Window):
         # that action start the camera input as well, without enabling preview.
         self.algorithm_start.clicked.disconnect()
         self.algorithm_start.clicked.connect(self.start_algorithm_headless)
+
+    def _setup_algorithm_overlay(self):
+        # Large, independent readout for wall-screen viewing. Existing result
+        # panel widgets remain unchanged.
+        self.algorithm_overlay = Q.QLabel(self.preview)
+        self.algorithm_overlay.setObjectName('algorithmReadoutOverlay')
+        self.algorithm_overlay.setAlignment(QtCore.Qt.AlignLeft | QtCore.Qt.AlignVCenter)
+        self.algorithm_overlay.setTextFormat(QtCore.Qt.PlainText)
+        self.algorithm_overlay.setStyleSheet(
+            'QLabel#algorithmReadoutOverlay { background: rgba(0, 0, 0, 210); '
+            'color: #ffffff; border: 3px solid #00d4ff; border-radius: 10px; '
+            'padding: 14px 20px; font-size: 24pt; font-weight: 700; }')
+        self.algorithm_overlay.setVisible(False)
+        self.algorithm_overlay.raise_()
+        self.algorithm_overlay_timer = QtCore.QTimer(self)
+        self.algorithm_overlay_timer.timeout.connect(self._refresh_algorithm_overlay)
+        self.algorithm_overlay_timer.start(200)
+        self._position_algorithm_overlay()
+
+    def _position_algorithm_overlay(self):
+        if not hasattr(self, 'algorithm_overlay'):
+            return
+        width = min(620, max(360, self.preview.width() - 24))
+        self.algorithm_overlay.setGeometry(12, 12, width, 190)
+        self.algorithm_overlay.raise_()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._position_algorithm_overlay()
+
+    def _refresh_algorithm_overlay(self):
+        if not hasattr(self, 'algorithm_overlay'):
+            return
+        active = bool(getattr(self, 'state', 0) or getattr(self, 'stream_mode', None) == 'algorithm')
+        self.algorithm_overlay.setVisible(active)
+        if not active:
+            return
+        labels = getattr(self, 'result_labels', {})
+        def value(key):
+            label = labels.get(key)
+            return label.text().replace('\n', ' ') if label else '--'
+        self.algorithm_overlay.setText(
+            f'活体：{value("live")}\n'
+            f'人脸均值：{value("brightness_face")}    背景均值：{value("brightness_background")}\n'
+            f'左右脸均值：{value("brightness_sides")}')
 
     def _dock_results_full_height(self):
         self.bottom_tabs = Q.QTabWidget()
