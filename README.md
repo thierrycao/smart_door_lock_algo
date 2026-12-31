@@ -9,5 +9,4 @@ python -m pip install -r tools/face_detect/cup2_gui/requirements.txt
 python -m tools.smart_door_lock_algo.launcher
 ```
 
-Run tests with `python -m unittest discover -s tools/smart_door_lock_algo/tests -v`.
-GitHub Actions builds Windows, Linux and macOS artifacts. Pushing a `v*` tag publishes a release.
+GitHub Actions installs the shared GUI dependencies and builds Windows, Linux and macOS artifacts. Pushing a `v*` tag publishes a release.
