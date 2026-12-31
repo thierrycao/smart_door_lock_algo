@@ -242,7 +242,7 @@ class Workbench(Window):
         self.algorithm_overlay_timer.start(200)
         self.exposure_read_timer = QtCore.QTimer(self)
         self.exposure_read_timer.timeout.connect(self._poll_actual_exposure)
-        self.exposure_read_timer.start(1500)
+        self.exposure_read_timer.start(100)
         self._position_algorithm_overlay()
 
     def _poll_actual_exposure(self):
