@@ -240,7 +240,16 @@ class Workbench(Window):
         self.algorithm_overlay_timer = QtCore.QTimer(self)
         self.algorithm_overlay_timer.timeout.connect(self._refresh_algorithm_overlay)
         self.algorithm_overlay_timer.start(200)
+        self.exposure_read_timer = QtCore.QTimer(self)
+        self.exposure_read_timer.timeout.connect(self._poll_actual_exposure)
+        self.exposure_read_timer.start(1500)
         self._position_algorithm_overlay()
+
+    def _poll_actual_exposure(self):
+        if (not self.client or self.pending or getattr(self, 'state', 0) != 2
+                or not self.client.capabilities & p.CAP_CAMERA_CONTROLS):
+            return
+        self.command(p.GET_CAMERA_CONTROLS)
 
     def _position_algorithm_overlay(self):
         if not hasattr(self, 'algorithm_overlay'):
@@ -269,7 +278,8 @@ class Workbench(Window):
         self.algorithm_overlay.set_readout(
             f'活体：{value("live")}\n'
             f'人脸均值：{value("brightness_face")}    背景均值：{value("brightness_background")}\n'
-            f'左右脸均值：{value("brightness_sides")}')
+            f'左右脸均值：{value("brightness_sides")}\n'
+            f'曝光时间：{getattr(self, "camera_actual_exposure", None).text() if getattr(self, "camera_actual_exposure", None) else "--"} 行')
 
     def _dock_results_full_height(self):
         self.bottom_tabs = Q.QTabWidget()
