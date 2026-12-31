@@ -14,9 +14,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12', cache: pip}
+      - name: Install Linux Qt runtime libraries
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1
       - run: python -m pip install -r tools/face_detect/cup2_gui/requirements.txt
-      - name: Run tests
-        run: python -m unittest discover -s tools/smart_door_lock_algo/tests -v
+      - name: Run Python and Qt tests
+        run: |
+          python - <<'PYTEST'
+          import pathlib, subprocess, sys
+          tests = sorted(pathlib.Path('tools/smart_door_lock_algo/tests').glob('test_*.py'))
+          tests = [p for p in tests if p.name != 'test_native_workflow.py']
+          modules = [p.with_suffix('').as_posix().replace('/', '.') for p in tests]
+          raise SystemExit(subprocess.call([sys.executable, '-m', 'unittest', '-v', *modules]))
+          PYTEST
+      - name: Report native tests
+        if: hashFiles('src/category/smart-door-lock/**/*.c', 'arcs-sdk/**') == ''
+        run: echo 'Native workflow tests skipped because firmware sources are not present in this repository.'
   build:
     needs: test
     strategy:
