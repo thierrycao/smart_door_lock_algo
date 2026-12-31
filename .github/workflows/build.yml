@@ -40,10 +40,11 @@ jobs:
         shell: bash
         run: |
           if [[ "$RUNNER_OS" == "macOS" ]]; then
-            arch -${{ matrix.arch }} python -m PyInstaller --noconfirm --clean --windowed --onedir \
+            PYTHON_CMD="arch -${{ matrix.arch }} python"
           else
-            python -m PyInstaller --noconfirm --clean --windowed --onedir \
+            PYTHON_CMD="python"
           fi
+          $PYTHON_CMD -m PyInstaller --noconfirm --clean --windowed --onedir \
             --name Smart-Door-Lock-Workbench --paths . \
             --add-data "tools/face_detect/cup2_gui/assets:tools/face_detect/cup2_gui/assets" \
             --collect-all PySide6.QtMultimedia tools/smart_door_lock_algo/launcher.py
