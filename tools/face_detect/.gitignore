@@ -1,0 +1,8 @@
+face-captures/
+
+# Local Python environments and CLI output
+.venv/
+venv/
+.env
+face-capture/
+face-validation/

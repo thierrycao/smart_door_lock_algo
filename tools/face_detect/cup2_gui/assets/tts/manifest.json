@@ -1,0 +1,82 @@
+{
+  "too_close": {
+    "file": "too_close.mp3",
+    "text": "人脸过近",
+    "sha256": "52039bdd27f90a232c56f0f9adad004e8a1a45466a95756c5269b17dfc178077"
+  },
+  "too_far": {
+    "file": "too_far.mp3",
+    "text": "人脸过远",
+    "sha256": "101fdbff88ae9a499aa8517c5479ab09e2fa8ec73525d7d804a59449432ab34a"
+  },
+  "full": {
+    "file": "full.mp3",
+    "text": "底库已满",
+    "sha256": "2930c25f71a8cda2d4f9abc544768e338caa073693477c7ebf8c1c283d195de6"
+  },
+  "register_start": {
+    "file": "register_start.mp3",
+    "text": "开始注册",
+    "sha256": "42f290c59534861ac7f3789f34a7a91b4859541280d7f9f837e5df8ed91a967a"
+  },
+  "recognize_start": {
+    "file": "recognize_start.mp3",
+    "text": "开始识别",
+    "sha256": "c83e44cb977a1eee991b8eb9e2de875e7f04ae37df8171c8d713dac9176a816c"
+  },
+  "timeout": {
+    "file": "timeout.mp3",
+    "text": "执行超时",
+    "sha256": "87a18a29f262208a67242750aa914d15527393c11a02b3c6d71ee21bd82f5b84"
+  },
+  "registered": {
+    "file": "registered.mp3",
+    "text": "注册成功",
+    "sha256": "2bbe86b66cd10a67f8a2de9d865b7a4f30f4be52dc66e61ce300354d8e3ed85a"
+  },
+  "eyes": {
+    "file": "eyes.mp3",
+    "text": "眼部遮挡",
+    "sha256": "10b0e35849b9b5dd762902e1879519587416e7b2d3de2c69a5eee15abe63ef00"
+  },
+  "recognized": {
+    "file": "recognized.mp3",
+    "text": "识别通过",
+    "sha256": "458a56920cc280a373e1525227ca342b65da8dd174d49f86eba69e5394d0c916"
+  },
+  "up": {
+    "file": "up.mp3",
+    "text": "请向上转头",
+    "sha256": "f61ea9dcc5b97ddca65e5f2865044116486e567566d7cdd9c6b381f6afa782d0"
+  },
+  "down": {
+    "file": "down.mp3",
+    "text": "请向下转头",
+    "sha256": "855a681125efba2930e21241d9e8273fcb130b8bf82ee0518aebb0c7196605f8"
+  },
+  "right": {
+    "file": "right.mp3",
+    "text": "请向右转头",
+    "sha256": "2be4dd6897f7de43c8896a8ae2d2d4d682314613db3bb1c08efad5ddd3f4a988"
+  },
+  "left": {
+    "file": "left.mp3",
+    "text": "请向左转头",
+    "sha256": "1c9fa5ceed01ae51aa20732cd346cc3efb4595e8c4a05053d733562049922a2c"
+  },
+  "pose": {
+    "file": "pose.mp3",
+    "text": "请正视摄像头",
+    "sha256": "5f69eab69e4544c1073953d3fe21de23a2e3627442c1d4225655775c1b971620"
+  },
+  "duplicate": {
+    "file": "duplicate.mp3",
+    "text": "重复注册",
+    "sha256": "a2525f5cc82b1a32e79537b31709ddae2152ca0443e76f8f6f44da09e74aba58"
+  },
+  "fake": {
+    "file": "fake.mp3",
+    "text": "非活体",
+    "sha256": "35823efcbb01cef5ad714b3207f1003289221c5c21901fdca531af175c4c9389"
+  }
+}
