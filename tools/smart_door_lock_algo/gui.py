@@ -242,11 +242,13 @@ class Workbench(Window):
         self.algorithm_overlay_timer.start(200)
         self.exposure_read_timer = QtCore.QTimer(self)
         self.exposure_read_timer.timeout.connect(self._poll_actual_exposure)
-        self.exposure_read_timer.start(100)
+        # Device register reads are multi-command transactions. Keep this
+        # deliberately slower so user commands always remain responsive.
+        self.exposure_read_timer.start(500)
         self._position_algorithm_overlay()
 
     def _poll_actual_exposure(self):
-        if (not self.client or self.pending or getattr(self, 'state', 0) != 2
+        if (not self.client or self.pending or self.workflow or getattr(self, 'state', 0) != 2
                 or not self.client.capabilities & p.CAP_CAMERA_CONTROLS):
             return
         client = self.client
