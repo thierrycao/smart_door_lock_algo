@@ -1,0 +1,104 @@
+name: Build Smart Door Lock Workbench
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install dependencies
+        run: python -m pip install --upgrade pip && python -m pip install PySide6 pyserial Pillow
+      - name: Prepare package import path
+        shell: bash
+        run: mkdir -p tools && ln -sfn "$GITHUB_WORKSPACE" tools/smart_door_lock_algo
+      - name: Run portable unit tests
+        run: >-
+          python -m unittest -v
+          tests.test_protocol
+          tests.test_pipeline_log
+          tests.test_pipeline_log_reader
+          tests.test_recognition_sessions
+          tests.test_profile_pipeline
+          tests.test_rotation_benchmark
+          tests.test_registration_image
+          tests.test_performance
+
+  build:
+    name: Build (${{ matrix.os }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: smart-door-lock-workbench-windows
+          - os: ubuntu-latest
+            artifact: smart-door-lock-workbench-linux
+          - os: macos-latest
+            artifact: smart-door-lock-workbench-macos
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install build dependencies
+        shell: bash
+        run: python -m pip install --upgrade pip PyInstaller PySide6 pyserial Pillow
+      - name: Build executable
+        shell: bash
+        run: |
+          python -m PyInstaller --noconfirm --clean --windowed --onedir \
+            --name Smart-Door-Lock-Workbench \
+            --paths . \
+            --collect-all PySide6.QtMultimedia \
+            launcher.py
+      - name: Create archive
+        shell: bash
+        run: |
+          mkdir -p release
+          if [[ "${{ runner.os }}" == "Windows" ]]; then
+            7z a "release/${{ matrix.artifact }}.zip" "dist/Smart-Door-Lock-Workbench/*"
+          else
+            tar -C dist -czf "release/${{ matrix.artifact }}.tar.gz" Smart-Door-Lock-Workbench
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: release/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true

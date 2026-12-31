@@ -1,0 +1,2 @@
+-r ../face_detect/cup2_gui/requirements.txt
+PyInstaller>=6.14,<7
