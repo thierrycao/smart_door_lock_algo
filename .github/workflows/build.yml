@@ -18,7 +18,7 @@ jobs:
           - os: ubuntu-latest
             name: linux
           - os: macos-13
-            name: macos
+            name: macos-x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
