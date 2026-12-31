@@ -169,6 +169,8 @@ GET_IMAGE_TUNING = 0x013B
 SET_IMAGE_TUNING = 0x013C
 GET_TUNING_PROFILE = 0x0153
 SET_TUNING_PROFILE = 0x0154
+GET_IMAGE_TUNING_CONFIG = 0x0155
+SET_IMAGE_TUNING_CONFIG = 0x0156
 TUNING_PROFILE_LEVELS = 9
 TUNING_PROFILE_STRUCT = struct.Struct('<9I')
 DEFAULT_TUNING_PROFILE = (40, 60, 90, 135, 200, 300, 450, 660, 960)
@@ -769,3 +771,12 @@ def metering_rectangles(state, width, height):
 
 def newer_revision(new, old):
     return 0 < ((new-old) & 0xffffffff) < 0x80000000
+
+
+def encode_image_tuning_config(face_min, face_max, palm_min, palm_max):
+    return struct.pack("<4I", face_min, face_max, palm_min, palm_max)
+
+def decode_image_tuning_config(data):
+    if len(data) != 16:
+        raise ValueError("image tuning config response must be 16 bytes")
+    return struct.unpack("<4I", data)
