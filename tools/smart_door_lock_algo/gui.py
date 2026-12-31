@@ -1009,6 +1009,12 @@ class Workbench(Window):
     def algorithm(self):
         return self.algorithm_buttons.checkedId()
 
+    def _write_image_tuning_ranges(self):
+        values = [w.value() * 100 for w in self.image_tuning_range_widgets]
+        if values[0] >= values[1] or values[2] >= values[3]:
+            self.log_event('亮度范围无效：下限必须小于上限'); return
+        self.command(p.SET_IMAGE_TUNING_CONFIG, p.encode_image_tuning_config(*values))
+
     def _controls(self):
         panel = super()._controls()
         for group in panel.findChildren(Q.QGroupBox):
@@ -1035,6 +1041,18 @@ class Workbench(Window):
             QRadioButton::indicator:disabled { border-color: #40515b; }
         ''')
         panel.layout().insertWidget(1, self.mode)
+
+        self.image_tuning_range_group = Q.QGroupBox('场景调节亮度范围')
+        range_form = Q.QFormLayout(self.image_tuning_range_group)
+        self.image_tuning_range_widgets = []
+        for title, value in (('人脸下限', 100), ('人脸上限', 150), ('掌静脉下限', 75), ('掌静脉上限', 125)):
+            w = NoWheelSpinBox(); w.setRange(0, 255); w.setValue(value); w.setSuffix('')
+            self.image_tuning_range_widgets.append(w); range_form.addRow(title, w)
+        buttons = Q.QHBoxLayout()
+        read = Q.QPushButton('从设备读取'); read.clicked.connect(lambda: self.command(p.GET_IMAGE_TUNING_CONFIG))
+        write = Q.QPushButton('写入设备'); write.clicked.connect(self._write_image_tuning_ranges)
+        buttons.addWidget(read); buttons.addWidget(write); range_form.addRow(buttons)
+        panel.layout().insertWidget(2, self.image_tuning_range_group)
 
         self.camera_preset_group = Q.QGroupBox('GC0328 参数预设')
         preset_form = Q.QFormLayout(self.camera_preset_group)
@@ -3146,6 +3164,9 @@ class Workbench(Window):
                 self._set_camera_control_values(p.parse_camera_controls(data))
             elif mid in (p.CAMERA_START, p.CAMERA_STOP):
                 self._clear_raw_overrides()
+            if mid == p.GET_IMAGE_TUNING_CONFIG and len(data) == 16:
+                values = p.decode_image_tuning_config(data)
+                for w, value in zip(self.image_tuning_range_widgets, values): w.setValue(value // 100)
             if mid in (face.START, face.STOP):
                 self.clear_frames()
             self.log_event(f'操作完成 · 0x{wire_mid:04x}')
