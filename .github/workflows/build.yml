@@ -17,18 +17,22 @@ jobs:
             name: windows
           - os: ubuntu-latest
             name: linux
-          - os: macos-13
+          - os: macos-latest
             name: macos-x64
+            arch: x86_64
+          - os: macos-latest
+            name: macos-arm64
+            arch: arm64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12', cache: pip}
-      - run: python -m pip install -r tools/face_detect/cup2_gui/requirements.txt PyInstaller
+      - run: arch -${{ matrix.arch }} python -m pip install -r tools/face_detect/cup2_gui/requirements.txt PyInstaller
       - name: Build executable
         shell: bash
         run: |
-          python -m PyInstaller --noconfirm --clean --windowed --onedir \
+          arch -${{ matrix.arch }} python -m PyInstaller --noconfirm --clean --windowed --onedir \
             --name Smart-Door-Lock-Workbench --paths . \
             --add-data "tools/face_detect/cup2_gui/assets:tools/face_detect/cup2_gui/assets" \
             --collect-all PySide6.QtMultimedia tools/smart_door_lock_algo/launcher.py
