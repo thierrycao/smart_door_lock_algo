@@ -17,7 +17,7 @@ jobs:
             name: windows
           - os: ubuntu-latest
             name: linux
-          - os: macos-latest
+          - os: macos-13
             name: macos
     runs-on: ${{ matrix.os }}
     steps:
@@ -32,6 +32,12 @@ jobs:
             --name Smart-Door-Lock-Workbench --paths . \
             --add-data "tools/face_detect/cup2_gui/assets:tools/face_detect/cup2_gui/assets" \
             --collect-all PySide6.QtMultimedia tools/smart_door_lock_algo/launcher.py
+      - name: Sign macOS bundle
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          codesign --deep --force --verbose --sign - dist/Smart-Door-Lock-Workbench
+          codesign --verify --deep --strict --verbose=2 dist/Smart-Door-Lock-Workbench
       - name: Archive
         shell: bash
         run: |
