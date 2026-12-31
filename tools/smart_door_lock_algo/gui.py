@@ -179,7 +179,7 @@ class Workbench(Window):
     def _setup_algorithm_overlay(self):
         # Large, independent readout for wall-screen viewing. Existing result
         # panel widgets remain unchanged.
-        self.algorithm_overlay = Q.QLabel(self.preview)
+        self.algorithm_overlay = Q.QLabel(self.preview.parentWidget())
         self.algorithm_overlay.setObjectName('algorithmReadoutOverlay')
         self.algorithm_overlay.setAlignment(QtCore.Qt.AlignLeft | QtCore.Qt.AlignVCenter)
         self.algorithm_overlay.setTextFormat(QtCore.Qt.PlainText)
@@ -197,8 +197,10 @@ class Workbench(Window):
     def _position_algorithm_overlay(self):
         if not hasattr(self, 'algorithm_overlay'):
             return
-        width = min(620, max(360, self.preview.width() - 24))
-        self.algorithm_overlay.setGeometry(12, 12, width, 190)
+        host = self.preview.parentWidget()
+        width = min(760, max(420, host.width() - 32))
+        height = 190
+        self.algorithm_overlay.setGeometry(16, max(0, host.height() - height - 16), width, height)
         self.algorithm_overlay.raise_()
 
     def resizeEvent(self, event):
