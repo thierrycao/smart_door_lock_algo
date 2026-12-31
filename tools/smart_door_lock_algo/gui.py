@@ -289,10 +289,14 @@ class Workbench(Window):
         def value(key):
             label = labels.get(key)
             return label.text().replace('\n', ' ') if label else '--'
+        palm_mean = value("brightness_palm")
+        if palm_mean != "—" and palm_mean != "--":
+            measurement = f'手掌均值：{palm_mean}'
+        else:
+            measurement = (f'人脸均值：{value("brightness_face")}    背景均值：{value("brightness_background")}\n'
+                          f'左右脸均值：{value("brightness_sides")}')
         self.algorithm_overlay.set_readout(
-            f'活体：{value("live")}\n'
-            f'人脸均值：{value("brightness_face")}    背景均值：{value("brightness_background")}\n'
-            f'左右脸均值：{value("brightness_sides")}\n'
+            f'活体：{value("live")}\n{measurement}\n'
             f'曝光时间：{getattr(self, "camera_actual_exposure", None).text() if getattr(self, "camera_actual_exposure", None) else "--"} 行')
 
     def _dock_results_full_height(self):
