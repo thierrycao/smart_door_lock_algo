@@ -249,7 +249,14 @@ class Workbench(Window):
         if (not self.client or self.pending or getattr(self, 'state', 0) != 2
                 or not self.client.capabilities & p.CAP_CAMERA_CONTROLS):
             return
-        self.command(p.GET_CAMERA_CONTROLS)
+        client = self.client
+        def work():
+            from .camera_presets import read_actual_exposure
+            return read_actual_exposure(client)
+        def done(value):
+            if self.client is client and value is not None:
+                self.camera_actual_exposure.setText(f'{value} 行')
+        self.submit(work, done)
 
     def _position_algorithm_overlay(self):
         if not hasattr(self, 'algorithm_overlay'):
