@@ -1547,7 +1547,7 @@ class Workbench(Window):
         camera_page.setMinimumWidth(431)
         camera_layout = Q.QVBoxLayout(camera_page)
         camera_layout.setContentsMargins(4, 4, 4, 4)
-        camera_groups = [self.image_tuning_group, self.camera_preset_group, self.tuning_profile_group, self.camera_control_group,
+        camera_groups = [self.image_tuning_group, self.image_tuning_range_group, self.camera_preset_group, self.tuning_profile_group, self.camera_control_group,
                          self.camera_reg_group, self.light_group]
         for group in camera_groups:
             if group is not None:
