@@ -3118,6 +3118,7 @@ class Workbench(Window):
         if p.requires_palm(wire_mid, wire_payload) and not client.capabilities & p.CAP_PALM:
             self.log_event('设备不支持掌静脉')
             return
+        self.log_event(f'发送命令 · 0x{wire_mid:04x} · {len(wire_payload)} bytes')
         def work():
             data = client.command(wire_mid, wire_payload)
             status = struct.unpack('<5I', client.command(p.STATUS))
